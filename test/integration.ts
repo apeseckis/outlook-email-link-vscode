@@ -2,10 +2,17 @@ import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const url = 'https://outlook.cloud.microsoft/mail/inbox/id/SYNTHETIC_ID';
 const deep = 'https://outlook.office.com/mail/deeplink/read/SYNTHETIC_ID?ItemID=SYNTHETIC_ID&exvsurl=1';
 
 export async function run(): Promise<void> {
+  for (const folder of ['inbox', 'SYNTHETIC_FOLDER%2B%2BAAA%3D']) {
+    await verifyRoute(folder);
+  }
+}
+
+async function verifyRoute(folder: string): Promise<void> {
+  const url = `https://outlook.cloud.microsoft/mail/${folder}/id/SYNTHETIC_ID`;
+  console.log(`Testing route: ${folder}`);
   const extension = vscode.extensions.getExtension('apeseckis.outlook-email-links');
   assert.ok(extension);
   await extension.activate();

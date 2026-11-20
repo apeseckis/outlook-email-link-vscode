@@ -6,8 +6,8 @@ export interface OffsetRange { start: number; end: number }
 
 /** Preserve the raw encoded ID: URLSearchParams would double-encode percent signs. */
 export function convertUrl(input: string): string | undefined {
-  const match = /^https:\/\/outlook\.cloud\.microsoft\/mail\/([a-zA-Z0-9_-]+)\/id\/([a-zA-Z0-9_~%+=-]+)(?:\?[^\s#<>]*)?(?:#[^\s<>]*)?$/i.exec(input);
-  if (!match || /%(?![\da-f]{2})/i.test(match[2])) return undefined;
+  const match = /^https:\/\/outlook\.cloud\.microsoft\/mail\/([a-zA-Z0-9_~%+=-]+)\/id\/([a-zA-Z0-9_~%+=-]+)(?:\?[^\s#<>]*)?(?:#[^\s<>]*)?$/i.exec(input);
+  if (!match || match.slice(1, 3).some(segment => /%(?![\da-f]{2})/i.test(segment))) return undefined;
   const id = match[2];
   const queryId = id.replace(/\+/g, '%2B');
   return `https://outlook.office.com/mail/deeplink/read/${id}?ItemID=${queryId}&exvsurl=1`;
@@ -18,7 +18,7 @@ export function findConversions(markdown: string): Replacement[] {
   const edits: Replacement[] = [];
   function scan(start: number, end: number): void {
     const source = markdown.slice(start, end);
-    const pattern = /https:\/\/outlook\.cloud\.microsoft\/mail\/[a-zA-Z0-9_-]+\/id\/[^\s<>"'`|]+/gi;
+    const pattern = /https:\/\/outlook\.cloud\.microsoft\/mail\/[a-zA-Z0-9_~%+=-]+\/id\/[^\s<>"'`|]+/gi;
     for (const match of source.matchAll(pattern)) {
       // Do not rewrite an Outlook-shaped substring inside another URL or word.
       if (match.index > 0 && /[\w/:%?=&+#.-]/.test(source[match.index - 1])) continue;

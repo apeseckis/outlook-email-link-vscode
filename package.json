@@ -2,7 +2,7 @@
   "name": "outlook-email-links",
   "displayName": "Outlook Email Links",
   "description": "Convert Outlook Web message URLs into deep links in Markdown.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "apeseckis",
   "license": "MIT",
   "repository": {
@@ -74,7 +74,9 @@
       }
     }
   },
-  "overrides": { "minimatch": "^11.0.1" },
+  "overrides": {
+    "minimatch": "^11.0.1"
+  },
   "devDependencies": {
     "@types/node": "^22.20.5",
     "@types/vscode": "^1.95.0",

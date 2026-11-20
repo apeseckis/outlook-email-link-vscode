@@ -10,6 +10,32 @@ function apply(source: string): string {
 for (const folder of ['inbox', 'sentitems', 'drafts', 'SYNTHETIC_FOLDER']) {
   test(`converts ${folder}`, () => assert.equal(convertUrl(url.replace('inbox', folder)), deep));
 }
+for (const folder of ['SYNTHETIC_FOLDER%2B%2BAAA%3D', 'SYNTHETIC%2fFOLDER%3d', 'SYNTHETIC+FOLDER==']) {
+  test(`converts folder identifier ${folder}`, () => {
+    const source = url.replace('inbox', folder);
+    assert.equal(convertUrl(source), deep);
+    assert.equal(apply(source), deep);
+    assert.equal(apply(`[${source}](${source} "Title")`), `[${source}](${deep} "Title")`);
+    const edits = findConversions(`[Email](${source})`);
+    const cursor = `[Email](${source}`.length - 5;
+    assert.equal(selectConversions(edits, [{ start: cursor, end: cursor }]).length, 1);
+    assert.equal(apply(`\`${source}\`\n~~~\n${source}\n~~~`), `\`${source}\`\n~~~\n${source}\n~~~`);
+    assert.equal(apply(apply(source)), deep);
+  });
+}
+test('preserves encoded message ID independently of the encoded folder ID', () => {
+  const source = url.replace('inbox', 'SYNTHETIC_FOLDER%2B%3D').replace('SYNTHETIC_ID', 'SYNTHETIC%2fMESSAGE%2B%3D');
+  const expected = 'https://outlook.office.com/mail/deeplink/read/SYNTHETIC%2fMESSAGE%2B%3D?ItemID=SYNTHETIC%2fMESSAGE%2B%3D&exvsurl=1';
+  assert.equal(convertUrl(source), expected);
+  assert.equal(apply(`[Email](<${source}?view=synthetic#anchor> "Title")`), `[Email](<${expected}> "Title")`);
+});
+for (const folder of ['BAD%', 'BAD%2', 'BAD%ZZ', 'FOLDER/extra', 'FOLDER?view=synthetic', '']) {
+  test(`rejects invalid folder identifier ${folder}`, () => {
+    const source = url.replace('inbox', folder);
+    assert.equal(convertUrl(source), undefined);
+    assert.equal(apply(`[Email](${source})`), `[Email](${source})`);
+  });
+}
 test('preserves percent encoding and base64 characters', () => {
   const id = 'SYNTHETIC%2fID%2B%3D+==';
   assert.equal(convertUrl(url.replace('SYNTHETIC_ID', id)), `https://outlook.office.com/mail/deeplink/read/${id}?ItemID=${id.replace('+', '%2B')}&exvsurl=1`);

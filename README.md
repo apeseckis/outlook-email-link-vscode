@@ -30,7 +30,7 @@ Output:
 [Evidence](https://outlook.office.com/mail/deeplink/read/SYNTHETIC_ID?ItemID=SYNTHETIC_ID&exvsurl=1 "Optional title")
 ```
 
-Supported source routes have the exact structure `https://outlook.cloud.microsoft/mail/FOLDER/id/MESSAGE_ID`. Folder names may contain letters, numbers, underscores, and hyphens, including `inbox`, `sentitems`, and `drafts`. Message IDs support base64 characters (`+`, `=`), URL-safe characters, and valid percent escapes. Percent escapes retain their original spelling and are never double-encoded. Encode reserved ID characters such as `/` as `%2F` in the source URL.
+Supported source routes have the exact structure `https://outlook.cloud.microsoft/mail/FOLDER/id/MESSAGE_ID`. The folder segment can be a name such as `inbox`, `sentitems`, or `drafts`, or an opaque folder ID containing valid percent escapes such as `SYNTHETIC_FOLDER%2B%3D`. Both folder and message IDs support letters, numbers, `_`, `~`, `-`, base64 characters (`+`, `=`), and valid percent escapes. Malformed percent escapes in either segment are rejected. Message ID percent escapes retain their original spelling and are never double-encoded; the folder segment is omitted from the resulting deep link. Encode reserved ID characters such as `/` as `%2F` in the source URL.
 
 Source query parameters and fragments describe the Web UI and are discarded; the resulting URL uses exactly `ItemID=MESSAGE_ID&exvsurl=1`. Other hosts, account-indexed routes, missing IDs, malformed escapes, and existing deep links are left unchanged. Conversion creates a reference; accessing a message still requires the appropriate Outlook account and permissions.
 
